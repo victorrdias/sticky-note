@@ -40,6 +40,17 @@ export function useNotes() {
     deleteNoteMutation(id);
   };
 
+  const bringToFront = (id: string) => {
+    const maxZIndex = Math.max(...notes.map((n) => n.zIndex), 0);
+    updateNoteMutation({ id, updates: { zIndex: maxZIndex + 1 } });
+  };
+
+  const sendToBack = (id: string) => {
+    const minZIndex = Math.min(...notes.map((n) => n.zIndex), 0);
+    const newZIndex = Math.max(0, minZIndex - 1);
+    updateNoteMutation({ id, updates: { zIndex: newZIndex } });
+  };
+
   const openForm = () => setIsFormOpen(true);
   const closeForm = () => setIsFormOpen(false);
 
@@ -52,6 +63,8 @@ export function useNotes() {
     createNote,
     updateNote,
     deleteNote,
+    bringToFront,
+    sendToBack,
     openForm,
     closeForm,
   };

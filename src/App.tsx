@@ -14,6 +14,8 @@ function App() {
     createNote,
     updateNote,
     deleteNote,
+    bringToFront,
+    sendToBack,
     openForm,
     closeForm,
   } = useNotes();
@@ -59,6 +61,8 @@ function App() {
             note={note}
             onUpdate={updateNote}
             onDelete={deleteNote}
+            onBringToFront={bringToFront}
+            onSendToBack={sendToBack}
             handleDragStart={handleDragStart}
             handleDragMove={handleDragMove}
             handleDragEnd={handleDragEnd}

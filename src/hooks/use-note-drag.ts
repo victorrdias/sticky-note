@@ -15,6 +15,12 @@ export const useNoteDrag = ({
   const positionRef = useRef(note.position);
   const dragOffsetRef = useRef({ x: 0, y: 0 });
   const elementRef = useRef<HTMLDivElement | null>(null);
+  const isOverTrashRef = useRef(isOverTrash);
+
+  // This useEffect is used to get the ref to delete, without triggers a re-render when we dragging the card.
+  useEffect(() => {
+    isOverTrashRef.current = isOverTrash;
+  }, [isOverTrash]);
 
   useEffect(() => {
     if (!isDragging) {
@@ -54,7 +60,8 @@ export const useNoteDrag = ({
       setIsDragging(false);
       const finalPosition = positionRef.current;
 
-      if (isOverTrash) {
+      // Use ref to get the latest isOverTrash value
+      if (isOverTrashRef.current) {
         onDelete(note.id);
       } else {
         onUpdate(note.id, { position: finalPosition });
