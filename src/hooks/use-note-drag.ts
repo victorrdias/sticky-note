@@ -41,9 +41,16 @@ export const useNoteDrag = ({
     handleDragStart(note.id);
 
     const handleMouseMove = (moveEvent: MouseEvent) => {
+      //this is to prevent the note from being dragged out of the screen, that way we can respect the screen size without overflow to any side.
+      const rawX = moveEvent.clientX - dragOffsetRef.current.x;
+      const rawY = moveEvent.clientY - dragOffsetRef.current.y;
+
+      const maxX = window.innerWidth - note.size.width;
+      const maxY = window.innerHeight - note.size.height;
+
       const newPosition = {
-        x: moveEvent.clientX - dragOffsetRef.current.x,
-        y: moveEvent.clientY - dragOffsetRef.current.y,
+        x: Math.max(0, Math.min(rawX, maxX)),
+        y: Math.max(0, Math.min(rawY, maxY)),
       };
 
       positionRef.current = newPosition;

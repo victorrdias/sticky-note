@@ -40,9 +40,15 @@ export const useNoteResize = ({ note, onUpdate }: UseNoteResizeProps) => {
       const deltaX = moveEvent.clientX - startPosRef.current.x;
       const deltaY = moveEvent.clientY - startPosRef.current.y;
 
-      // Apply delta to initial size
-      const newWidth = Math.max(150, initialSizeRef.current.width + deltaX);
-      const newHeight = Math.max(150, initialSizeRef.current.height + deltaY);
+      //this is to prevent the note from being dragged out of the screen, that way we can respect the screen size without overflow to any side.
+      const rawWidth = initialSizeRef.current.width + deltaX;
+      const rawHeight = initialSizeRef.current.height + deltaY;
+
+      const maxWidth = window.innerWidth - note.position.x;
+      const maxHeight = window.innerHeight - note.position.y;
+
+      const newWidth = Math.max(150, Math.min(rawWidth, maxWidth));
+      const newHeight = Math.max(150, Math.min(rawHeight, maxHeight));
 
       sizeRef.current = { width: newWidth, height: newHeight };
 
@@ -65,8 +71,6 @@ export const useNoteResize = ({ note, onUpdate }: UseNoteResizeProps) => {
     document.addEventListener("mousemove", handleMouseMove);
     document.addEventListener("mouseup", handleMouseUp);
   };
-
-  console.log("isResizing", isResizing);
 
   return {
     isResizing,

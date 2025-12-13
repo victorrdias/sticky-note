@@ -31,7 +31,7 @@ const Main = () => {
   } = useNoteDragManager();
 
   return (
-    <div className="relative w-screen h-screen bg-gray-100">
+    <div className="relative max-w-screen max-h-screen bg-gray-100">
       <button
         onClick={openForm}
         className="absolute top-4 right-4 bg-blue-600 text-white px-6 py-3 rounded-lg shadow-lg hover:bg-blue-700 transition-colors font-medium z-10"
