@@ -75,7 +75,7 @@ const StickyNote = ({
         ref={noteRef}
         onMouseDown={handleMouseDown}
         onContextMenu={handleContextMenu}
-        className="absolute rounded shadow-lg border-2 select-none transition-transform"
+        className="absolute rounded shadow-lg border-2 transition-transform flex flex-col"
         style={{
           left: `${position.x}px`,
           top: `${position.y}px`,
@@ -93,20 +93,7 @@ const StickyNote = ({
         }}
       >
         <div
-          className="flex items-center justify-between p-2 border-b"
-          style={{ borderColor: `${note.color}cc` }}
-        >
-          <div
-            className="w-5 h-5 rounded-full border"
-            style={{
-              backgroundColor: `${note.color}dd`,
-              borderColor: `${note.color}99`,
-            }}
-          />
-        </div>
-
-        <div
-          className="p-4 h-[calc(100%-44px)] overflow-auto"
+          className="flex-1 p-4 select-none"
           onDoubleClick={handleDoubleClick}
         >
           {isEditing ? (
@@ -116,12 +103,12 @@ const StickyNote = ({
               onChange={handleChange}
               onBlur={handleBlur}
               onKeyDown={handleKeyDown}
-              className={`w-full h-full text-sm whitespace-pre-wrap bg-transparent border-none outline-none resize-none ${textColorClass}`}
+              className={`w-full h-full text-sm overflow-hidden whitespace-pre-wrap bg-transparent border-none outline-none resize-none select-text ${textColorClass}`}
               placeholder="Type your note..."
             />
           ) : (
             <div
-              className={`w-full h-full text-sm whitespace-pre-wrap ${textColorClass}`}
+              className={`w-full text-sm whitespace-pre-wrap ${textColorClass}`}
             >
               {note.content || "Double-click to edit..."}
             </div>

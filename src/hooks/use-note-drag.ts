@@ -29,6 +29,15 @@ export const useNoteDrag = ({
   }, [note.position, isDragging]);
 
   const handleMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
+    // Prevent drag when clicking on textarea or resize handle
+    const target = e.target as HTMLElement;
+    if (
+      target.tagName === "TEXTAREA" ||
+      target.classList.contains("resize-handle")
+    ) {
+      return;
+    }
+
     const element = e.currentTarget;
     elementRef.current = element;
 
