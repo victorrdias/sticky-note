@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useTrashZone } from "./use-trash-zone";
 
-export function useNoteDragManager() {
+export const useNoteDragManager = () => {
   const { trashZoneRef, isOverTrash, checkIfOverTrash, setIsOverTrash } =
     useTrashZone();
   const [currentDraggingId, setCurrentDraggingId] = useState<string | null>(
@@ -38,4 +38,4 @@ export function useNoteDragManager() {
     handleDragEnd,
     isNoteOverTrash,
   };
-}
+};

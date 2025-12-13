@@ -60,7 +60,7 @@ export const useNoteDrag = ({
       setIsDragging(false);
       const finalPosition = positionRef.current;
 
-      // Use ref to get the latest isOverTrash value
+      // Use ref to get the latet isOverTrash value
       if (isOverTrashRef.current) {
         onDelete(note.id);
       } else {
