@@ -14,4 +14,5 @@ export type CreateNoteFormData = z.infer<typeof createNoteSchema>;
 export interface CreateNoteFormProps {
   onClose: () => void;
   onSubmit: (data: CreateNoteFormData) => void;
+  isPending?: boolean;
 }

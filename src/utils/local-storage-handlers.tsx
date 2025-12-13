@@ -1,6 +1,6 @@
 import type { NoteType } from "../types/note-type";
 
-export const STORAGE_KEY = "sticky-notes";
+const STORAGE_KEY = "sticky-notes";
 
 export const getStoredNotes = (): NoteType[] => {
   try {

@@ -10,6 +10,7 @@ function App() {
     isLoading,
     error,
     isFormOpen,
+    isCreatingNote,
     createNote,
     updateNote,
     deleteNote,
@@ -72,7 +73,11 @@ function App() {
       />
 
       {isFormOpen && (
-        <CreateNoteForm onClose={closeForm} onSubmit={createNote} />
+        <CreateNoteForm
+          onClose={closeForm}
+          onSubmit={createNote}
+          isPending={isCreatingNote}
+        />
       )}
     </div>
   );
