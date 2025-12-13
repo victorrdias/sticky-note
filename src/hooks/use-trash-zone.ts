@@ -16,17 +16,20 @@ export function useTrashZone() {
   ): boolean => {
     if (!trashZoneRef.current) return false;
 
-    const trashRect = trashZoneRef.current.getBoundingClientRect();
-    const noteCenter = {
-      x: position.x + noteWidth / 2,
-      y: position.y + noteHeight / 2,
+    const trashPosition = trashZoneRef.current.getBoundingClientRect();
+
+    const notePosition = {
+      left: position.x,
+      right: position.x + noteWidth,
+      top: position.y,
+      bottom: position.y + noteHeight,
     };
 
     const isOver =
-      noteCenter.x >= trashRect.left &&
-      noteCenter.x <= trashRect.right &&
-      noteCenter.y >= trashRect.top &&
-      noteCenter.y <= trashRect.bottom;
+      notePosition.right >= trashPosition.left &&
+      notePosition.left <= trashPosition.right &&
+      notePosition.bottom >= trashPosition.top &&
+      notePosition.top <= trashPosition.bottom;
 
     setIsOverTrash(isOver);
     return isOver;
