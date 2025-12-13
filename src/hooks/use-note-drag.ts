@@ -54,8 +54,9 @@ export const useNoteDrag = ({
       const rawX = moveEvent.clientX - dragOffsetRef.current.x;
       const rawY = moveEvent.clientY - dragOffsetRef.current.y;
 
+      const HEADER_HEIGHT = 64;
       const maxX = window.innerWidth - note.size.width;
-      const maxY = window.innerHeight - note.size.height;
+      const maxY = window.innerHeight - HEADER_HEIGHT - note.size.height;
 
       const newPosition = {
         x: Math.max(0, Math.min(rawX, maxX)),

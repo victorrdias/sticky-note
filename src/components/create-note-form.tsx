@@ -49,7 +49,7 @@ const CreateNoteForm = ({
               <input
                 type="number"
                 {...register("x", { valueAsNumber: true })}
-                className="w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-gray-500"
               />
               {errors.x && (
                 <p className="text-red-500 text-xs mt-1">{errors.x.message}</p>
@@ -63,7 +63,7 @@ const CreateNoteForm = ({
               <input
                 type="number"
                 {...register("y", { valueAsNumber: true })}
-                className="w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-gray-500"
               />
               {errors.y && (
                 <p className="text-red-500 text-xs mt-1">{errors.y.message}</p>
@@ -79,7 +79,7 @@ const CreateNoteForm = ({
               <input
                 type="number"
                 {...register("width", { valueAsNumber: true })}
-                className="w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-gray-500"
               />
               {errors.width && (
                 <p className="text-red-500 text-xs mt-1">
@@ -95,7 +95,7 @@ const CreateNoteForm = ({
               <input
                 type="number"
                 {...register("height", { valueAsNumber: true })}
-                className="w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-gray-500"
               />
               {errors.height && (
                 <p className="text-red-500 text-xs mt-1">
@@ -128,7 +128,7 @@ const CreateNoteForm = ({
             <textarea
               {...register("content")}
               rows={3}
-              className="w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+              className="w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-gray-500 resize-none"
               placeholder="Enter note content..."
             />
             {errors.content && (
@@ -142,7 +142,7 @@ const CreateNoteForm = ({
             <button
               type="submit"
               disabled={isPending}
-              className="flex-1 bg-blue-600 text-white py-2 px-4 rounded hover:bg-blue-700 transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+              className="flex-1 bg-gray-600 text-white py-2 px-4 rounded hover:bg-gray-700 transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
             >
               {isPending && (
                 <svg

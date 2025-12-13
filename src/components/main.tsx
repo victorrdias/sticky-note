@@ -1,6 +1,7 @@
 import StickyNote from "./sticky-note";
 import CreateNoteForm from "./create-note-form";
 import TrashZone from "./trash-zone";
+import Header from "./header";
 import { useNotes } from "../hooks/use-notes";
 import { useNoteDragManager } from "../hooks/use-note-drag-manager";
 
@@ -31,58 +32,55 @@ const Main = () => {
   } = useNoteDragManager();
 
   return (
-    <div className="relative max-w-screen max-h-screen bg-gray-100">
-      <button
-        onClick={openForm}
-        className="absolute top-4 right-4 bg-blue-600 text-white px-6 py-3 rounded-lg shadow-lg hover:bg-blue-700 transition-colors font-medium z-10"
-      >
-        + Add Note
-      </button>
+    <div className="w-screen h-screen bg-gray-100 overflow-hidden">
+      <Header onCreateNote={openForm} />
 
-      {isLoading && (
-        <div className="absolute inset-0 flex items-center justify-center">
-          <div className="text-gray-600 text-lg">Loading notes...</div>
-        </div>
-      )}
-
-      {error && (
-        <div className="absolute inset-0 flex items-center justify-center">
-          <div className="text-red-600 text-lg">
-            Error loading notes: {(error as Error).message}
+      <div className="relative w-full h-[calc(100vh-4rem)] mt-16">
+        {isLoading && (
+          <div className="absolute inset-0 flex items-center justify-center">
+            <div className="text-gray-600 text-lg">Loading notes...</div>
           </div>
-        </div>
-      )}
+        )}
 
-      {!isLoading &&
-        !error &&
-        notes.map((note) => (
-          <StickyNote
-            key={note.id}
-            note={note}
-            onUpdate={updateNote}
-            onDelete={deleteNote}
-            onBringToFront={bringToFront}
-            onSendToBack={sendToBack}
-            handleDragStart={handleDragStart}
-            handleDragMove={handleDragMove}
-            handleDragEnd={handleDragEnd}
-            isOverTrash={isNoteOverTrash(note.id)}
-          />
-        ))}
+        {error && (
+          <div className="absolute inset-0 flex items-center justify-center">
+            <div className="text-red-600 text-lg">
+              Error loading notes: {(error as Error).message}
+            </div>
+          </div>
+        )}
 
-      <TrashZone
-        ref={trashZoneRef}
-        isActive={isOverTrash}
-        isVisible={isTrashVisible}
-      />
+        {!isLoading &&
+          !error &&
+          notes.map((note) => (
+            <StickyNote
+              key={note.id}
+              note={note}
+              onUpdate={updateNote}
+              onDelete={deleteNote}
+              onBringToFront={bringToFront}
+              onSendToBack={sendToBack}
+              handleDragStart={handleDragStart}
+              handleDragMove={handleDragMove}
+              handleDragEnd={handleDragEnd}
+              isOverTrash={isNoteOverTrash(note.id)}
+            />
+          ))}
 
-      {isFormOpen && (
-        <CreateNoteForm
-          onClose={closeForm}
-          onSubmit={createNote}
-          isPending={isCreatingNote}
+        <TrashZone
+          ref={trashZoneRef}
+          isActive={isOverTrash}
+          isVisible={isTrashVisible}
         />
-      )}
+
+        {isFormOpen && (
+          <CreateNoteForm
+            onClose={closeForm}
+            onSubmit={createNote}
+            isPending={isCreatingNote}
+          />
+        )}
+      </div>
     </div>
   );
 };

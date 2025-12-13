@@ -4,6 +4,9 @@ export const createNoteSchema = (
   screenWidth: number = window.innerWidth,
   screenHeight: number = window.innerHeight
 ) => {
+  const HEADER_HEIGHT = 64; // 4rem header
+  const contentHeight = screenHeight - HEADER_HEIGHT;
+
   return z
     .object({
       x: z
@@ -14,9 +17,9 @@ export const createNoteSchema = (
         }),
       y: z
         .number()
-        .min(0)
-        .max(screenHeight - 150, {
-          message: `Y position must be between 0 and ${screenHeight - 150}`,
+        .min(0, "Y position must be at least 0")
+        .max(contentHeight - 150, {
+          message: `Y position must be between 0 and ${contentHeight - 150}`,
         }),
       width: z.number().min(150).max(800),
       height: z.number().min(150).max(800),
@@ -34,7 +37,7 @@ export const createNoteSchema = (
     )
     .refine(
       (data) => {
-        return data.y + data.height <= screenHeight;
+        return data.y + data.height <= contentHeight;
       },
       {
         message: `Note would exceed screen height boundary`,

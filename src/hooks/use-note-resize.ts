@@ -44,8 +44,9 @@ export const useNoteResize = ({ note, onUpdate }: UseNoteResizeProps) => {
       const rawWidth = initialSizeRef.current.width + deltaX;
       const rawHeight = initialSizeRef.current.height + deltaY;
 
+      const HEADER_HEIGHT = 64;
       const maxWidth = window.innerWidth - note.position.x;
-      const maxHeight = window.innerHeight - note.position.y;
+      const maxHeight = window.innerHeight - HEADER_HEIGHT - note.position.y;
 
       const newWidth = Math.max(150, Math.min(rawWidth, maxWidth));
       const newHeight = Math.max(150, Math.min(rawHeight, maxHeight));
