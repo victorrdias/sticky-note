@@ -16,7 +16,9 @@ const CreateNoteForm = ({
     handleSubmit,
     formState: { errors },
   } = useForm<CreateNoteFormData>({
-    resolver: zodResolver(createNoteSchema),
+    resolver: zodResolver(
+      createNoteSchema(window.innerWidth, window.innerHeight)
+    ),
     defaultValues: {
       x: 100,
       y: 100,
