@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef } from "react";
 import type { NoteType } from "../types/note-type";
 
 interface UseNoteResizeProps {
@@ -12,21 +12,44 @@ export const useNoteResize = ({ note, onUpdate }: UseNoteResizeProps) => {
   const elementRef = useRef<HTMLDivElement | null>(null);
   const initialSizeRef = useRef({ width: 0, height: 0 });
   const startPosRef = useRef({ x: 0, y: 0 });
+  const cleanupRef = useRef<(() => void) | null>(null);
+  const isResizingRef = useRef(false);
 
   // Keep size ref updated when not resizing
-  useEffect(() => {
-    if (!isResizing) {
-      sizeRef.current = note.size;
-    }
-  }, [note.size, isResizing]);
+  // useEffect(() => {
+  //   if (!isResizing) {
+  //     sizeRef.current = note.size;
+  //   }
+  // }, [note.size, isResizing]);
+
+  // Cleanup on unmount
+  // useEffect(() => {
+  //   return () => {
+  //     if (cleanupRef.current) {
+  //       cleanupRef.current();
+  //     }
+  //   };
+  // }, []);
 
   const handleResizeStart = (
     e: React.MouseEvent<HTMLDivElement>,
     element: HTMLDivElement
   ) => {
     e.stopPropagation();
-    elementRef.current = element;
+    e.preventDefault();
 
+    // Prevent starting a new resize if already resizing
+    if (isResizingRef.current) {
+      return;
+    }
+
+    // Clean up any existing listeners (safety measure)
+    if (cleanupRef.current) {
+      cleanupRef.current();
+    }
+
+    elementRef.current = element;
+    isResizingRef.current = true;
     setIsResizing(true);
 
     initialSizeRef.current = { ...note.size };
@@ -36,6 +59,8 @@ export const useNoteResize = ({ note, onUpdate }: UseNoteResizeProps) => {
     };
 
     const handleMouseMove = (moveEvent: MouseEvent) => {
+      moveEvent.preventDefault();
+
       // Calculate total delta from start position
       const deltaX = moveEvent.clientX - startPosRef.current.x;
       const deltaY = moveEvent.clientY - startPosRef.current.y;
@@ -59,18 +84,23 @@ export const useNoteResize = ({ note, onUpdate }: UseNoteResizeProps) => {
       }
     };
 
-    const handleMouseUp = () => {
+    const cleanup = () => {
+      isResizingRef.current = false;
       setIsResizing(false);
-      const finalSize = sizeRef.current;
 
+      const finalSize = sizeRef.current;
       onUpdate(note.id, { size: finalSize });
 
       document.removeEventListener("mousemove", handleMouseMove);
-      document.removeEventListener("mouseup", handleMouseUp);
+      document.removeEventListener("mouseup", cleanup);
+      cleanupRef.current = null;
     };
 
     document.addEventListener("mousemove", handleMouseMove);
-    document.addEventListener("mouseup", handleMouseUp);
+    document.addEventListener("mouseup", cleanup);
+
+    // Store cleanup function
+    cleanupRef.current = cleanup;
   };
 
   return {

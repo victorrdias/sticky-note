@@ -1,5 +1,16 @@
 import { useState, useRef, useEffect } from "react";
 import type { UseNoteDragType } from "../types/use-note-drag-type";
+import {
+  calculatePosition,
+  updateElementPosition,
+} from "../utils/position-notes-handlers";
+
+//Checks if the target element should block drag initiation
+const shouldBlockDrag = (target: HTMLElement): boolean => {
+  return (
+    target.tagName === "TEXTAREA" || target.classList.contains("resize-handle")
+  );
+};
 
 export const useNoteDrag = ({
   note,
@@ -16,31 +27,41 @@ export const useNoteDrag = ({
   const dragOffsetRef = useRef({ x: 0, y: 0 });
   const elementRef = useRef<HTMLDivElement | null>(null);
   const isOverTrashRef = useRef(isOverTrash);
+  const cleanupRef = useRef<(() => void) | null>(null);
+  const isDraggingRef = useRef(false);
 
-  // This useEffect is used to get the ref to delete, without triggers a re-render when we dragging the card.
   useEffect(() => {
     isOverTrashRef.current = isOverTrash;
   }, [isOverTrash]);
 
-  useEffect(() => {
-    if (!isDragging) {
-      positionRef.current = note.position;
-    }
-  }, [note.position, isDragging]);
+  const createMouseMoveHandler = () => (moveEvent: MouseEvent) => {
+    moveEvent.preventDefault();
+
+    const newPosition = calculatePosition(
+      moveEvent.clientX,
+      moveEvent.clientY,
+      dragOffsetRef.current,
+      note.size.width,
+      note.size.height
+    );
+
+    positionRef.current = newPosition;
+    updateElementPosition(elementRef.current, newPosition);
+    handleDragMove(newPosition, note.size);
+  };
 
   const handleMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
-    // Prevent drag when clicking on textarea or resize handle
-    const target = e.target as HTMLElement;
-    if (
-      target.tagName === "TEXTAREA" ||
-      target.classList.contains("resize-handle")
-    ) {
+    if (shouldBlockDrag(e.target as HTMLElement)) {
       return;
     }
 
+    // Prevent default browser behaviors
+    e.preventDefault();
+
+    // Initialize drag state
     const element = e.currentTarget;
     elementRef.current = element;
-
+    isDraggingRef.current = true;
     setIsDragging(true);
     dragOffsetRef.current = {
       x: e.clientX - note.position.x,
@@ -49,35 +70,14 @@ export const useNoteDrag = ({
 
     handleDragStart(note.id);
 
-    const handleMouseMove = (moveEvent: MouseEvent) => {
-      //this is to prevent the note from being dragged out of the screen, that way we can respect the screen size without overflow to any side.
-      const rawX = moveEvent.clientX - dragOffsetRef.current.x;
-      const rawY = moveEvent.clientY - dragOffsetRef.current.y;
+    const handleMouseMove = createMouseMoveHandler();
 
-      const HEADER_HEIGHT = 64;
-      const maxX = window.innerWidth - note.size.width;
-      const maxY = window.innerHeight - HEADER_HEIGHT - note.size.height;
-
-      const newPosition = {
-        x: Math.max(0, Math.min(rawX, maxX)),
-        y: Math.max(0, Math.min(rawY, maxY)),
-      };
-
-      positionRef.current = newPosition;
-
-      if (elementRef.current) {
-        elementRef.current.style.left = `${newPosition.x}px`;
-        elementRef.current.style.top = `${newPosition.y}px`;
-      }
-
-      handleDragMove(newPosition, note.size);
-    };
-
-    const handleMouseUp = () => {
+    const cleanup = () => {
+      isDraggingRef.current = false;
       setIsDragging(false);
+
       const finalPosition = positionRef.current;
 
-      // Use ref to get the latet isOverTrash value
       if (isOverTrashRef.current) {
         onDelete(note.id);
       } else {
@@ -87,11 +87,14 @@ export const useNoteDrag = ({
       handleDragEnd();
 
       document.removeEventListener("mousemove", handleMouseMove);
-      document.removeEventListener("mouseup", handleMouseUp);
+      document.removeEventListener("mouseup", cleanup);
+      cleanupRef.current = null;
     };
 
     document.addEventListener("mousemove", handleMouseMove);
-    document.addEventListener("mouseup", handleMouseUp);
+    document.addEventListener("mouseup", cleanup);
+
+    cleanupRef.current = cleanup;
   };
 
   return {

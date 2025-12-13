@@ -4,6 +4,7 @@ import TrashZone from "./trash-zone";
 import Header from "./header";
 import { useNotes } from "../hooks/use-notes";
 import { useNoteDragManager } from "../hooks/use-note-drag-manager";
+import Spinner from "./spinner";
 
 const Main = () => {
   const {
@@ -37,8 +38,11 @@ const Main = () => {
 
       <div className="relative w-full h-[calc(100vh-4rem)] mt-16">
         {isLoading && (
-          <div className="absolute inset-0 flex items-center justify-center">
-            <div className="text-gray-600 text-lg">Loading notes...</div>
+          <div className="absolute inset-0 flex items-center flex-col justify-center">
+            <Spinner className="h-10 w-10" />
+            <div className="text-gray-600 text-lg">
+              We are preparing your notes
+            </div>
           </div>
         )}
 

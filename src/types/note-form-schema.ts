@@ -4,7 +4,7 @@ export const createNoteSchema = (
   screenWidth: number = window.innerWidth,
   screenHeight: number = window.innerHeight
 ) => {
-  const HEADER_HEIGHT = 64; // 4rem header
+  const HEADER_HEIGHT = 64;
   const contentHeight = screenHeight - HEADER_HEIGHT;
 
   return z

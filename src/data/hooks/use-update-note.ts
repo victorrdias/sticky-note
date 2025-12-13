@@ -11,6 +11,7 @@ export const useUpdateNote = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
+    mutationKey: ["notes", "update"],
     mutationFn: ({ id, updates }: UpdateNoteParams) => updateNote(id, updates),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["notes"] });
