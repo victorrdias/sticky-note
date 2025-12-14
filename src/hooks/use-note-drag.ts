@@ -5,7 +5,6 @@ import {
   updateElementPosition,
 } from "../utils/position-notes-handlers";
 
-//Checks if the target element should block drag initiation
 const shouldBlockDrag = (target: HTMLElement): boolean => {
   return (
     target.tagName === "TEXTAREA" || target.classList.contains("resize-handle")
