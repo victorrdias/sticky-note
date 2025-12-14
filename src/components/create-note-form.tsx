@@ -1,6 +1,6 @@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import Spinner from "./spinner";
+import Spinner from "./shared/spinner";
 import {
   createNoteSchema,
   type CreateNoteFormData,

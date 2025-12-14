@@ -8,15 +8,9 @@ import ContextMenu from "./context-menu";
 import type { StickyNoteType } from "../types/sticky-notes-type";
 
 const StickyNote = ({
-  note,
-  onUpdate,
-  onDelete,
-  onBringToFront,
-  onSendToBack,
-  handleDragStart,
-  handleDragMove,
-  handleDragEnd,
-  isOverTrash,
+  events: { onUpdate, onDelete, onBringToFront, onSendToBack },
+  handlers: { handleDragStart, handleDragMove, handleDragEnd },
+  state: { note, isOverTrash },
 }: StickyNoteType) => {
   const noteRef = useRef<HTMLDivElement>(null);
 
@@ -75,7 +69,7 @@ const StickyNote = ({
         ref={noteRef}
         onMouseDown={handleMouseDown}
         onContextMenu={handleContextMenu}
-        className="absolute rounded shadow-lg border-2 transition-transform flex flex-col"
+        className="absolute rounded overflow-auto shadow-lg border-2 transition-transform flex flex-col"
         style={{
           left: `${position.x}px`,
           top: `${position.y}px`,
@@ -93,7 +87,7 @@ const StickyNote = ({
         }}
       >
         <div
-          className="flex-1 p-4 select-none"
+          className="flex-1 p-4 select-none "
           onDoubleClick={handleDoubleClick}
         >
           {isEditing ? (
@@ -103,13 +97,11 @@ const StickyNote = ({
               onChange={handleChange}
               onBlur={handleBlur}
               onKeyDown={handleKeyDown}
-              className={`w-full h-full text-sm overflow-hidden whitespace-pre-wrap bg-transparent border-none outline-none resize-none select-text ${textColorClass}`}
+              className={`w-full h-full max-h-${note.size.width} text-sm overflow-hidden whitespace-pre-wrap wrap-break-words bg-transparent border-none outline-none resize-none select-text ${textColorClass}`}
               placeholder="Type your note..."
             />
           ) : (
-            <div
-              className={`w-full text-sm whitespace-pre-wrap ${textColorClass}`}
-            >
+            <div className={`w-full text-sm   ${textColorClass}`}>
               {note.content || "Double-click to edit..."}
             </div>
           )}

@@ -6,7 +6,7 @@ import { useDeleteNote } from "../data/hooks/use-delete-note";
 import type { NoteType } from "../types/note-type";
 import type { CreateNoteFormData } from "../types/note-form-schema";
 
-export function useNotesActions() {
+export const useNotesActions = () => {
   const [isFormOpen, setIsFormOpen] = useState(false);
 
   const { data: notes = [], isLoading, error } = useFetchNotes();
@@ -43,6 +43,7 @@ export function useNotesActions() {
     deleteNoteMutation(id);
   };
 
+  //we have a bad pattern here, because we need to iterate in every note to check the max z-index.
   const bringToFront = (id: string) => {
     const maxZIndex = Math.max(...notes.map((n) => n.zIndex), 0);
     updateNoteMutation({ id, updates: { zIndex: maxZIndex + 1 } });
@@ -68,4 +69,4 @@ export function useNotesActions() {
     openForm,
     closeForm,
   };
-}
+};

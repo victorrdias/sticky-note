@@ -4,7 +4,8 @@ import TrashZone from "./trash-zone";
 import Header from "./header";
 import { useNotesActions } from "../hooks/use-notes-actions";
 import { useNoteDragManager } from "../hooks/use-note-drag-manager";
-import Spinner from "./spinner";
+import { ErrorComponent } from "./shared/error-component";
+import { LoadingComponent } from "./shared/loading-component";
 
 const Main = () => {
   const {
@@ -32,44 +33,27 @@ const Main = () => {
     isNoteOverTrash,
   } = useNoteDragManager();
 
+  if (error) return ErrorComponent(error);
+  if (isLoading) return LoadingComponent();
+
   return (
     <div className="w-screen h-screen bg-gray-100 overflow-hidden">
       <Header onCreateNote={openForm} />
 
       <div className="relative w-full h-[calc(100vh-4rem)] mt-16">
-        {isLoading && (
-          <div className="absolute inset-0 flex items-center flex-col justify-center">
-            <Spinner className="h-10 w-10" />
-            <div className="text-gray-600 text-lg">
-              We are preparing your notes
-            </div>
-          </div>
-        )}
-
-        {error && (
-          <div className="absolute inset-0 flex items-center justify-center">
-            <div className="text-red-600 text-lg">
-              Error loading notes: {(error as Error).message}
-            </div>
-          </div>
-        )}
-
-        {!isLoading &&
-          !error &&
-          notes.map((note) => (
-            <StickyNote
-              key={note.id}
-              note={note}
-              onUpdate={updateNote}
-              onDelete={deleteNote}
-              onBringToFront={bringToFront}
-              onSendToBack={sendToBack}
-              handleDragStart={handleDragStart}
-              handleDragMove={handleDragMove}
-              handleDragEnd={handleDragEnd}
-              isOverTrash={isNoteOverTrash(note.id)}
-            />
-          ))}
+        {notes.map((note) => (
+          <StickyNote
+            key={note.id}
+            events={{
+              onUpdate: updateNote,
+              onDelete: deleteNote,
+              onBringToFront: bringToFront,
+              onSendToBack: sendToBack,
+            }}
+            handlers={{ handleDragStart, handleDragMove, handleDragEnd }}
+            state={{ note, isOverTrash: isNoteOverTrash(note.id) }}
+          />
+        ))}
 
         <TrashZone
           ref={trashZoneRef}
