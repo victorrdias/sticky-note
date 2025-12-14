@@ -2,7 +2,7 @@ import StickyNote from "./sticky-note";
 import CreateNoteForm from "./create-note-form";
 import TrashZone from "./trash-zone";
 import Header from "./header";
-import { useNotes } from "../hooks/use-notes";
+import { useNotesActions } from "../hooks/use-notes-actions";
 import { useNoteDragManager } from "../hooks/use-note-drag-manager";
 import Spinner from "./spinner";
 
@@ -20,7 +20,7 @@ const Main = () => {
     sendToBack,
     openForm,
     closeForm,
-  } = useNotes();
+  } = useNotesActions();
 
   const {
     trashZoneRef,

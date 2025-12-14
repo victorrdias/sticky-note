@@ -15,21 +15,31 @@ export const useNoteResize = ({ note, onUpdate }: UseNoteResizeProps) => {
   const cleanupRef = useRef<(() => void) | null>(null);
   const isResizingRef = useRef(false);
 
-  // Keep size ref updated when not resizing
-  // useEffect(() => {
-  //   if (!isResizing) {
-  //     sizeRef.current = note.size;
-  //   }
-  // }, [note.size, isResizing]);
+  const applyResizeDelta = (moveEvent: MouseEvent) => {
+    moveEvent.preventDefault();
 
-  // Cleanup on unmount
-  // useEffect(() => {
-  //   return () => {
-  //     if (cleanupRef.current) {
-  //       cleanupRef.current();
-  //     }
-  //   };
-  // }, []);
+    // Calculate total delta from start position
+    const deltaX = moveEvent.clientX - startPosRef.current.x;
+    const deltaY = moveEvent.clientY - startPosRef.current.y;
+
+    //this is to prevent the note from being dragged out of the screen, that way we can respect the screen size without overflow to any side.
+    const rawWidth = initialSizeRef.current.width + deltaX;
+    const rawHeight = initialSizeRef.current.height + deltaY;
+
+    const HEADER_HEIGHT = 64;
+    const maxWidth = window.innerWidth - note.position.x;
+    const maxHeight = window.innerHeight - HEADER_HEIGHT - note.position.y;
+
+    const newWidth = Math.max(150, Math.min(rawWidth, maxWidth));
+    const newHeight = Math.max(150, Math.min(rawHeight, maxHeight));
+
+    sizeRef.current = { width: newWidth, height: newHeight };
+
+    if (elementRef.current) {
+      elementRef.current.style.width = `${newWidth}px`;
+      elementRef.current.style.height = `${newHeight}px`;
+    }
+  };
 
   const handleResizeStart = (
     e: React.MouseEvent<HTMLDivElement>,
@@ -58,32 +68,6 @@ export const useNoteResize = ({ note, onUpdate }: UseNoteResizeProps) => {
       y: e.clientY,
     };
 
-    const handleMouseMove = (moveEvent: MouseEvent) => {
-      moveEvent.preventDefault();
-
-      // Calculate total delta from start position
-      const deltaX = moveEvent.clientX - startPosRef.current.x;
-      const deltaY = moveEvent.clientY - startPosRef.current.y;
-
-      //this is to prevent the note from being dragged out of the screen, that way we can respect the screen size without overflow to any side.
-      const rawWidth = initialSizeRef.current.width + deltaX;
-      const rawHeight = initialSizeRef.current.height + deltaY;
-
-      const HEADER_HEIGHT = 64;
-      const maxWidth = window.innerWidth - note.position.x;
-      const maxHeight = window.innerHeight - HEADER_HEIGHT - note.position.y;
-
-      const newWidth = Math.max(150, Math.min(rawWidth, maxWidth));
-      const newHeight = Math.max(150, Math.min(rawHeight, maxHeight));
-
-      sizeRef.current = { width: newWidth, height: newHeight };
-
-      if (elementRef.current) {
-        elementRef.current.style.width = `${newWidth}px`;
-        elementRef.current.style.height = `${newHeight}px`;
-      }
-    };
-
     const cleanup = () => {
       isResizingRef.current = false;
       setIsResizing(false);
@@ -91,12 +75,14 @@ export const useNoteResize = ({ note, onUpdate }: UseNoteResizeProps) => {
       const finalSize = sizeRef.current;
       onUpdate(note.id, { size: finalSize });
 
-      document.removeEventListener("mousemove", handleMouseMove);
+      console.log("finalSize", finalSize);
+
+      document.removeEventListener("mousemove", applyResizeDelta);
       document.removeEventListener("mouseup", cleanup);
       cleanupRef.current = null;
     };
 
-    document.addEventListener("mousemove", handleMouseMove);
+    document.addEventListener("mousemove", applyResizeDelta);
     document.addEventListener("mouseup", cleanup);
 
     // Store cleanup function

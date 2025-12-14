@@ -16,14 +16,9 @@ const getLuminance = (r: number, g: number, b: number): number => {
   return 0.2126 * rs + 0.7152 * gs + 0.0722 * bs;
 };
 
-/**
- * Converts hex color to RGB values
- */
 const hexToRgb = (hex: string): { r: number; g: number; b: number } | null => {
-  // Remove # if present
   const cleanHex = hex.replace("#", "");
 
-  // Handle both 3-digit and 6-digit hex codes
   const fullHex =
     cleanHex.length === 3
       ? cleanHex
@@ -43,30 +38,20 @@ const hexToRgb = (hex: string): { r: number; g: number; b: number } | null => {
     : null;
 };
 
-/**
- * Determines if text should be white or black based on background color
- * Returns 'white' for dark backgrounds, 'black' for light backgrounds
- */
 export const getContrastTextColor = (
   backgroundColor: string
 ): "white" | "black" => {
   const rgb = hexToRgb(backgroundColor);
 
   if (!rgb) {
-    // Default to black if color parsing fails
     return "black";
   }
 
   const luminance = getLuminance(rgb.r, rgb.g, rgb.b);
 
-  // Threshold of 0.5 works well for most cases
-  // Lower threshold means more white text
   return luminance > 0.5 ? "black" : "white";
 };
 
-/**
- * Gets the appropriate text color class for Tailwind
- */
 export const getTextColorClass = (backgroundColor: string): string => {
   const textColor = getContrastTextColor(backgroundColor);
   return textColor === "white" ? "text-white" : "text-gray-800";

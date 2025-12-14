@@ -12,7 +12,7 @@ export const useContextMenu = () => {
   const handleContextMenu = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    
+
     setPosition({ x: e.clientX, y: e.clientY });
     setIsOpen(true);
   };
@@ -21,7 +21,6 @@ export const useContextMenu = () => {
     setIsOpen(false);
   };
 
-  // Close menu when clicking anywhere
   useEffect(() => {
     if (!isOpen) return;
 
@@ -44,4 +43,3 @@ export const useContextMenu = () => {
     closeMenu,
   };
 };
-

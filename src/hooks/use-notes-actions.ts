@@ -6,7 +6,7 @@ import { useDeleteNote } from "../data/hooks/use-delete-note";
 import type { NoteType } from "../types/note-type";
 import type { CreateNoteFormData } from "../types/note-form-schema";
 
-export function useNotes() {
+export function useNotesActions() {
   const [isFormOpen, setIsFormOpen] = useState(false);
 
   const { data: notes = [], isLoading, error } = useFetchNotes();
@@ -14,6 +14,9 @@ export function useNotes() {
     useCreateNote();
   const { mutate: updateNoteMutation } = useUpdateNote();
   const { mutate: deleteNoteMutation } = useDeleteNote();
+
+  const openForm = () => setIsFormOpen(true);
+  const closeForm = () => setIsFormOpen(false);
 
   const createNote = (formData: CreateNoteFormData) => {
     const newNote: NoteType = {
@@ -50,9 +53,6 @@ export function useNotes() {
     const newZIndex = Math.max(0, minZIndex - 1);
     updateNoteMutation({ id, updates: { zIndex: newZIndex } });
   };
-
-  const openForm = () => setIsFormOpen(true);
-  const closeForm = () => setIsFormOpen(false);
 
   return {
     notes,

@@ -55,7 +55,6 @@ export const useNoteDrag = ({
       return;
     }
 
-    // Prevent default browser behaviors
     e.preventDefault();
 
     // Initialize drag state
