@@ -6,10 +6,12 @@ import { useDeleteNote } from "../data/hooks/use-delete-note";
 import type { NoteType } from "../types/note-type";
 import type { CreateNoteFormData } from "../types/note-form-schema";
 
-export const useNotesActions = () => {
+export const useNotesActions = (activeTabId: string) => {
   const [isFormOpen, setIsFormOpen] = useState(false);
 
-  const { data: notes = [], isLoading, error } = useFetchNotes();
+  const { data: allNotes = [], isLoading, error } = useFetchNotes();
+  const notes = allNotes.filter((n) => n.tabId === activeTabId);
+
   const { mutate: createNoteMutation, isPending: isCreatingNote } =
     useCreateNote();
   const { mutate: updateNoteMutation } = useUpdateNote();
@@ -21,6 +23,7 @@ export const useNotesActions = () => {
   const createNote = (formData: CreateNoteFormData) => {
     const newNote: NoteType = {
       id: crypto.randomUUID(),
+      tabId: activeTabId,
       position: { x: formData.x, y: formData.y },
       size: { width: formData.width, height: formData.height },
       content: formData.content || "",
@@ -43,14 +46,13 @@ export const useNotesActions = () => {
     deleteNoteMutation(id);
   };
 
-  //we have a bad pattern here, because we need to iterate in every note to check the max z-index.
   const bringToFront = (id: string) => {
-    const maxZIndex = Math.max(...notes.map((n) => n.zIndex), 0);
+    const maxZIndex = Math.max(...allNotes.map((n) => n.zIndex), 0);
     updateNoteMutation({ id, updates: { zIndex: maxZIndex + 1 } });
   };
 
   const sendToBack = (id: string) => {
-    const minZIndex = Math.min(...notes.map((n) => n.zIndex), 0);
+    const minZIndex = Math.min(...allNotes.map((n) => n.zIndex), 0);
     const newZIndex = Math.max(0, minZIndex - 1);
     updateNoteMutation({ id, updates: { zIndex: newZIndex } });
   };

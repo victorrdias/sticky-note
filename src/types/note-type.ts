@@ -1,5 +1,6 @@
 export interface NoteType {
   id: string;
+  tabId: string;
   position: {
     x: number;
     y: number;

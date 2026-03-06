@@ -1,11 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
-import { fetchNotes } from "../queries/fetch-notes";
+import { getStoredNotes } from "../../utils/local-storage-handlers";
 
 export const useFetchNotes = () => {
-  const options = {
+  return useQuery({
     queryKey: ["notes"],
-    queryFn: fetchNotes,
-  };
-
-  return useQuery(options);
+    queryFn: getStoredNotes,
+  });
 };

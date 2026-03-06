@@ -4,10 +4,13 @@ import TrashZone from "./trash-zone";
 import Header from "./header";
 import { useNotesActions } from "../hooks/use-notes-actions";
 import { useNoteDragManager } from "../hooks/use-note-drag-manager";
+import { useTabs } from "../hooks/use-tabs";
 import { ErrorComponent } from "./shared/error-component";
 import { LoadingComponent } from "./shared/loading-component";
 
 const Main = () => {
+  const { tabs, activeTabId, addTab, setActiveTab } = useTabs();
+
   const {
     notes,
     isLoading,
@@ -21,7 +24,7 @@ const Main = () => {
     sendToBack,
     openForm,
     closeForm,
-  } = useNotesActions();
+  } = useNotesActions(activeTabId);
 
   const {
     trashZoneRef,
@@ -38,7 +41,13 @@ const Main = () => {
 
   return (
     <div className="w-screen h-screen bg-gray-100 overflow-hidden">
-      <Header onCreateNote={openForm} />
+      <Header
+        onCreateNote={openForm}
+        tabs={tabs}
+        activeTabId={activeTabId}
+        onAddTab={addTab}
+        onSelectTab={setActiveTab}
+      />
 
       <div className="relative w-full h-[calc(100vh-4rem)] mt-16">
         {notes.map((note) => (
